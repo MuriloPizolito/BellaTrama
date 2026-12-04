@@ -36,8 +36,8 @@ public class FotoService {
         if (dto.principal()) { // se principal for true
             verificaPrincipal.ifPresent(foto -> {
                 foto.setPrincipal(false);
-                fotoRepository.save(foto);
-            }); // Um produto pode possuir várias fotos, mas somente uma delas pode ser marcada como principal.
+                fotoRepository.saveAndFlush(foto);
+            });// Um produto pode possuir várias fotos, mas somente uma delas pode ser marcada como principal.
         }
 
         // Primeira foto enviada com false → salva como true.
@@ -98,7 +98,12 @@ public class FotoService {
         if (Boolean.TRUE.equals(fotoEntity.getPrincipal())) {
             Optional<FotoEntity> fotoSubstituta = fotoRepository.findFirstByProdutoIdAndIdNotOrderByDataCadastroAscIdAsc(produtoId, fotoId);
 
+            fotoRepository.delete(fotoEntity);
+            fotoRepository.flush();
+
             fotoSubstituta.ifPresent(foto -> foto.setPrincipal(true));
+
+            return;
         }
 
         fotoRepository.delete(fotoEntity);

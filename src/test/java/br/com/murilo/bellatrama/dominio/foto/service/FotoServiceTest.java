@@ -116,17 +116,20 @@ class FotoServiceTest {
 
             when(produtoRepository.findById(produto.getId())).thenReturn(Optional.of(produto));
             when(fotoRepository.findByProdutoIdAndPrincipalTrue(produto.getId())).thenReturn(Optional.of(fotoExistente));
+            when(fotoRepository.saveAndFlush(any())).thenAnswer(invocation -> invocation.getArgument(0));
             when(fotoRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
             // when
             fotoService.cadastrar(produto.getId(), fotoRequest);
 
             // then
-            verify(fotoRepository, times(2)).save(captor.capture());
-            List<FotoEntity> fotosCapturadas = captor.getAllValues();
+            verify(fotoRepository).saveAndFlush(fotoExistente);
+            verify(fotoRepository).save(captor.capture());
 
-            assertThat(fotosCapturadas).filteredOn(foto -> Boolean.TRUE.equals(foto.getPrincipal())).hasSize(1);
+            FotoEntity fotoCapturada = captor.getValue();
+
             assertThat(fotoExistente.getPrincipal()).isFalse();
+            assertThat(fotoCapturada.getPrincipal()).isTrue();
         }
 
         @Test
@@ -302,7 +305,10 @@ class FotoServiceTest {
 
             // then
             verify(fotoRepository).delete(fotoApagada);
+            verify(fotoRepository).flush();
+            verify(fotoRepository).findFirstByProdutoIdAndIdNotOrderByDataCadastroAscIdAsc(produtoId, fotoApagada.getId());
             verifyNoMoreInteractions(fotoRepository);
+
             assertThat(fotoSubstituta.getPrincipal()).isTrue();
         }
 
@@ -321,6 +327,7 @@ class FotoServiceTest {
 
             // then
             verify(fotoRepository).delete(fotoPrincipal);
+            verify(fotoRepository).flush();
             verifyNoMoreInteractions(fotoRepository);
         }
 

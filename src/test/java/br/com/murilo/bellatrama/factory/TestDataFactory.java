@@ -34,6 +34,12 @@ public final class TestDataFactory {
         return foto;
     }
 
+    public static FotoEntity criarFoto(ProdutoEntity produto, boolean principal) {
+        FotoEntity foto = criarFoto(produto);
+        foto.setPrincipal(principal);
+        return foto;
+    }
+
     public static void definirDataCadastro(EntityManager entityManager, FotoEntity foto, LocalDateTime data) {
         entityManager.createNativeQuery(
                         "UPDATE tb_foto SET data_cadastro = :data WHERE id = :id"
