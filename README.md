@@ -24,6 +24,7 @@ O projeto está em desenvolvimento e também tem como objetivo aprofundar conhec
 - **AssertJ** — biblioteca para asserções mais expressivas nos testes automatizados.
 - **Testcontainers** — execução de testes de integração com PostgreSQL em contêineres Docker.
 - **Docker** — ambiente de contêineres utilizado pelos testes de integração.
+- **Flyway** — gerenciamento e versionamento das migrações do banco de dados.
 
 ## Funcionalidades implementadas
 
@@ -192,12 +193,12 @@ SPRING_PROFILES_ACTIVE=dev
 
 A aplicação possui dois perfis:
 
-- **dev:** utilizado durante o desenvolvimento, com atualização automática do esquema pelo Hibernate (`ddl-auto: update`) e exibição de SQL.
-- **prod:** destinado à produção, com validação do esquema pelo Hibernate (`ddl-auto: validate`) e sem exibição de SQL.
+- **dev:** utilizado durante o desenvolvimento, com validação do esquema pelo Hibernate (ddl-auto: validate), execução das migrações pelo Flyway e exibição de SQL.
+- **prod:** destinado à produção, com validação do esquema pelo Hibernate (ddl-auto: validate), execução das migrações pelo Flyway e sem exibição de SQL.
 
 O perfil padrão é `dev`. Para selecionar outro perfil, configure a variável `SPRING_PROFILES_ACTIVE`.
 
-**Atenção:** em ambiente de produção, configure explicitamente `SPRING_PROFILES_ACTIVE=prod`. Atualmente, o perfil `prod` depende de um esquema de banco de dados previamente criado, pois as migrações com Flyway ainda não foram implementadas.
+**Atenção:** o esquema do banco de dados é criado e atualizado exclusivamente por meio das migrações versionadas do Flyway. O Hibernate utiliza ddl-auto: validate para verificar se o esquema corresponde às entidades, sem realizar alterações estruturais.
 
 ### Executando a aplicação
 
