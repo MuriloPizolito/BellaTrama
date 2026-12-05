@@ -3,6 +3,7 @@ package br.com.murilo.bellatrama.dominio.produto.repository;
 import br.com.murilo.bellatrama.config.BaseRepositoryTest;
 import br.com.murilo.bellatrama.dominio.produto.model.ProdutoEntity;
 import br.com.murilo.bellatrama.factory.TestDataFactory;
+import jakarta.persistence.PersistenceException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,6 +11,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -94,6 +96,33 @@ class ProdutoRepositoryTest extends BaseRepositoryTest {
         Optional<ProdutoEntity> produtoRetornado = produtoRepository.findByIdAndAtivoTrue(produtoInativo.getId());
 
         assertThat(produtoRetornado).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Deve rejeitar produto sem nome")
+    void deveFalharAoPersistirProdutoSemNome() {
+        // given
+        ProdutoEntity produto = TestDataFactory.criarProduto(true);
+        produto.setNome(null);
+
+        // when & then
+        assertThatThrownBy(() -> produtoRepository.saveAndFlush(produto))
+                .isInstanceOf(DataIntegrityViolationException.class);
+    }
+
+    @Test
+    @DisplayName("Banco deve rejeitar produto sem nome via SQL nativo")
+    void deveFalharAoInserirProdutoSemNomeViaSqlNativo() {
+        // when & then
+        assertThatThrownBy(() ->
+                entityManager.createNativeQuery("""
+                    INSERT INTO public.tb_produto
+                    (id, nome, preco, estoque, descricao, ativo)
+                    VALUES (:id, NULL, 100.00, 2, 'Bolsa', true)
+                    """)
+                        .setParameter("id", UUID.randomUUID())
+                        .executeUpdate()
+        ).isInstanceOf(PersistenceException.class);
     }
 
 }
