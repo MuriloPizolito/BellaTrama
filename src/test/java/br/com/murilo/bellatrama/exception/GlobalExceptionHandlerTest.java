@@ -6,6 +6,7 @@ import br.com.murilo.bellatrama.dominio.produto.exception.ProdutoNaoEncontradoEx
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import lombok.extern.slf4j.Slf4j;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -18,9 +19,11 @@ import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
@@ -86,6 +89,21 @@ class GlobalExceptionHandlerTest {
         @GetMapping("/teste/erro-interno")
         public String testeErroInterno() {
             throw new RuntimeException(MOTIVO_SENSIVEL);
+        }
+
+        @GetMapping("/teste/erro-foto-principal-duplicada")
+        public String testeFotoPrincipalDuplicada() {
+            throw new DataIntegrityViolationException(
+                    "Erro de integridade",
+                    new org.hibernate.exception.ConstraintViolationException("Unique constraint violation", null, "uk_foto_principal_por_produto")
+            );
+        }
+
+        @GetMapping("/teste/erro-outra-constraint")
+        public String testeOutraConstraint() {
+            throw new DataIntegrityViolationException("Erro de integridade",
+                    new org.hibernate.exception.ConstraintViolationException("Constraint violation", null, "fk_foto_produto")
+            );
         }
     }
 
@@ -154,6 +172,33 @@ class GlobalExceptionHandlerTest {
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.mensagem").value("O corpo da requisição está inválido ou em formato incompatível."));
         Assertions.assertThat(output).contains("Corpo inválido");
+    }
+
+    @Test
+    @DisplayName("Violação do índice de foto principal retorna conflito")
+    void deveRetornarConflictQuandoHouverDuasFotosPrincipais() throws Exception {
+
+        mockMvc.perform(get("/teste/erro-foto-principal-duplicada"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.mensagem")
+                        .value("Já existe uma foto principal para este produto."))
+                .andExpect(content().string(
+                        not(containsString("uk_foto_principal_por_produto"))
+                ));
+    }
+
+    @Test
+    @DisplayName("Outra violação de constraint não deve ser tratada como conflito de foto principal")
+    void deveRetornarErroInternoParaOutraViolacaoDeConstraint() throws Exception {
+
+        mockMvc.perform(get("/teste/erro-outra-constraint"))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.status").value(500))
+                .andExpect(jsonPath("$.mensagem").value("Ocorreu um erro interno ao processar sua solicitação."))
+                .andExpect(content().string(
+                        not(containsString("fk_foto_produto"))
+                ));
     }
 
     @ParameterizedTest(name = "{0}")

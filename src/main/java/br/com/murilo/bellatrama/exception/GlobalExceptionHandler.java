@@ -4,6 +4,7 @@ import br.com.murilo.bellatrama.dominio.foto.exception.FotoNaoEncontradaExceptio
 import br.com.murilo.bellatrama.dominio.foto.exception.FotoPrincipalNaoPodeSerDesmarcadaException;
 import br.com.murilo.bellatrama.dominio.produto.exception.ProdutoNaoEncontradoException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.hibernate.exception.ConstraintViolationException;
 
 import java.util.Comparator;
 import java.util.Map;
@@ -25,6 +27,38 @@ import java.util.stream.Collectors;
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final String CONSTRAINT_FOTO_PRINCIPAL = "uk_foto_principal_por_produto";
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> erroDeIntegridade(DataIntegrityViolationException exception) {
+        Throwable causa = exception;
+
+        while (causa != null) {
+            if (causa instanceof ConstraintViolationException violation) {
+
+                if (CONSTRAINT_FOTO_PRINCIPAL.equals(violation.getConstraintName())) {
+                    return ResponseEntity.status(HttpStatus.CONFLICT)
+                            .body(new ErrorResponse(
+                                    HttpStatus.CONFLICT.value(),
+                                    "Já existe uma foto principal para este produto.",
+                                    null
+                            ));
+                }
+            }
+
+            causa = causa.getCause();
+        }
+
+        log.error("Erro de integridade no banco de dados.", exception);
+
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(new ErrorResponse(
+                        HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                        "Ocorreu um erro interno ao processar sua solicitação.",
+                        null
+                ));
+    }
 
     @ExceptionHandler(ProdutoNaoEncontradoException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
