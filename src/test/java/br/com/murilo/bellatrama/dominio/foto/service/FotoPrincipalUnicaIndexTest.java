@@ -20,7 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @Import(FotoService.class)
-public class FotoServiceIT extends BaseRepositoryTest {
+public class FotoPrincipalUnicaIndexTest extends BaseRepositoryTest {
 
     @Autowired
     private FotoRepository fotoRepository;
@@ -45,7 +45,10 @@ public class FotoServiceIT extends BaseRepositoryTest {
 
         // when & then
         assertThatThrownBy(() -> fotoRepository.saveAndFlush(foto2))
-                .isInstanceOf(DataIntegrityViolationException.class);
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .cause()
+                .isInstanceOf(org.hibernate.exception.ConstraintViolationException.class)
+                .hasMessageContaining("uk_foto_principal_por_produto");
     }
 
     @Test
@@ -115,6 +118,43 @@ public class FotoServiceIT extends BaseRepositoryTest {
 
         assertThat(fotos.getFirst().getPrincipal()).isTrue();
     }
+
+    @Test
+    @DisplayName("Deve substituir a foto principal ao atualizar outra foto")
+    void deveSubstituirFotoPrincipalAoAtualizarOutraFoto() {
+        // given
+        ProdutoEntity produto = TestDataFactory.criarProduto(true);
+        produto = produtoRepository.saveAndFlush(produto);
+
+        FotoResponse primeiraFoto = fotoService.cadastrar(produto.getId(), new FotoRequest("https://exemplo.com/foto-1.jpg", true));
+
+        FotoResponse segundaFoto = fotoService.cadastrar(produto.getId(), new FotoRequest("https://exemplo.com/foto-2.jpg", false));
+
+        entityManager.flush();
+        entityManager.clear();
+
+        FotoRequest atualizacao = new FotoRequest("https://exemplo.com/foto-2-atualizada.jpg", true);
+
+        // when
+        fotoService.atualizar(produto.getId(), segundaFoto.id(), atualizacao);
+
+        fotoRepository.flush();
+        entityManager.clear();
+
+        // then
+        List<FotoEntity> fotos = fotoRepository.findByProdutoId(produto.getId());
+
+        assertThat(fotos).hasSize(2);
+
+        assertThat(fotos).filteredOn(foto -> Boolean.TRUE.equals(foto.getPrincipal())).hasSize(1);
+
+        FotoEntity fotoPrincipal = fotos.stream()
+                .filter(foto -> Boolean.TRUE.equals(foto.getPrincipal())).findFirst().orElseThrow();
+
+        assertThat(fotoPrincipal.getId()).isEqualTo(segundaFoto.id());
+        assertThat(fotoPrincipal.getUrl()).isEqualTo("https://exemplo.com/foto-2-atualizada.jpg");
+    }
+
 
 
 }
