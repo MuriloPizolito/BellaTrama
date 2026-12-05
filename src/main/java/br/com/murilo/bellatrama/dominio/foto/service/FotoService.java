@@ -76,7 +76,7 @@ public class FotoService {
             verificaPrincipal.ifPresent(foto -> {
                 if (!foto.getId().equals(fotoEntity.getId())) {
                     foto.setPrincipal(false);
-                    fotoRepository.save(foto);
+                    fotoRepository.saveAndFlush(foto);
                 }
             });
         }
@@ -103,10 +103,9 @@ public class FotoService {
 
             fotoSubstituta.ifPresent(foto -> foto.setPrincipal(true));
 
-            return;
+        } else {
+            fotoRepository.delete(fotoEntity);
         }
-
-        fotoRepository.delete(fotoEntity);
     }
 
     private FotoResponse converterParaResponse(FotoEntity fotoEntity) {

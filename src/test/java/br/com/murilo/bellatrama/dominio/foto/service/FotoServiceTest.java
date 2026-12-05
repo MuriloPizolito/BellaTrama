@@ -13,10 +13,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Captor;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
+import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
@@ -205,20 +202,32 @@ class FotoServiceTest {
             // given
             UUID produtoId = UUID.randomUUID();
             FotoEntity fotoASerPromovida = criarFoto(false);
-
             FotoEntity fotoPrincipalAtual = criarFoto(true);
 
             FotoRequest fotoRequest = new FotoRequest(NOVA_URL_FOTO, true);
 
-            when(fotoRepository.findByIdAndProdutoId(fotoASerPromovida.getId(), produtoId)).thenReturn(Optional.of(fotoASerPromovida));
-            when(fotoRepository.findByProdutoIdAndPrincipalTrue(produtoId)).thenReturn(Optional.of(fotoPrincipalAtual));
+            when(fotoRepository.findByIdAndProdutoId(
+                    fotoASerPromovida.getId(), produtoId))
+                    .thenReturn(Optional.of(fotoASerPromovida));
+
+            when(fotoRepository.findByProdutoIdAndPrincipalTrue(produtoId))
+                    .thenReturn(Optional.of(fotoPrincipalAtual));
 
             // when
             fotoService.atualizar(produtoId, fotoASerPromovida.getId(), fotoRequest);
 
             // then
-            verify(fotoRepository).save(fotoASerPromovida);
-            verify(fotoRepository).save(fotoPrincipalAtual);
+            InOrder ordem = inOrder(fotoRepository);
+
+            ordem.verify(fotoRepository).findByIdAndProdutoId(
+                    fotoASerPromovida.getId(), produtoId);
+
+            ordem.verify(fotoRepository).findByProdutoIdAndPrincipalTrue(produtoId);
+
+            ordem.verify(fotoRepository).saveAndFlush(fotoPrincipalAtual);
+
+            ordem.verify(fotoRepository).save(fotoASerPromovida);
+
             verifyNoMoreInteractions(fotoRepository);
 
             assertThat(fotoASerPromovida.getPrincipal()).isTrue();
