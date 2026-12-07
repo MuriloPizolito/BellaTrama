@@ -122,7 +122,9 @@ class ProdutoRepositoryTest extends BaseRepositoryTest {
                     """)
                         .setParameter("id", UUID.randomUUID())
                         .executeUpdate()
-        ).isInstanceOf(PersistenceException.class);
+        ).isInstanceOf(PersistenceException.class)
+                .rootCause()
+                .hasMessageContaining("null value in column");
     }
 
 }

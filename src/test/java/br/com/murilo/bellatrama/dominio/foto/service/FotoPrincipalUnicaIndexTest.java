@@ -155,7 +155,5 @@ public class FotoPrincipalUnicaIndexTest extends BaseRepositoryTest {
         assertThat(fotoPrincipal.getUrl()).isEqualTo("https://exemplo.com/foto-2-atualizada.jpg");
     }
 
-
-
 }
 
