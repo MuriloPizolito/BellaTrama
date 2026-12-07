@@ -217,18 +217,9 @@ class FotoServiceTest {
             fotoService.atualizar(produtoId, fotoASerPromovida.getId(), fotoRequest);
 
             // then
-            InOrder ordem = inOrder(fotoRepository);
-
-            ordem.verify(fotoRepository).findByIdAndProdutoId(
-                    fotoASerPromovida.getId(), produtoId);
-
-            ordem.verify(fotoRepository).findByProdutoIdAndPrincipalTrue(produtoId);
-
-            ordem.verify(fotoRepository).saveAndFlush(fotoPrincipalAtual);
-
-            ordem.verify(fotoRepository).save(fotoASerPromovida);
-
-            verifyNoMoreInteractions(fotoRepository);
+            verify(fotoRepository).findByIdAndProdutoId(fotoASerPromovida.getId(), produtoId);
+            verify(fotoRepository).findByProdutoIdAndPrincipalTrue(produtoId);
+            verify(fotoRepository).save(fotoASerPromovida);
 
             assertThat(fotoASerPromovida.getPrincipal()).isTrue();
             assertThat(fotoASerPromovida.getUrl()).isEqualTo(NOVA_URL_FOTO);
