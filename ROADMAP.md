@@ -68,7 +68,7 @@ Projeto de estudo (Java 25, Spring Boot 4) e de portfólio. As vendas acontecem 
     - Garantir que os testes de integração sejam executados sobre um banco inicializado pelas migrações do Flyway.
     - Migração V2 com o índice único parcial no PostgreSQL: *uma foto principal por produto*.
 - ✅ Índice único parcial no PostgreSQL: *uma foto principal por produto* (atenção à ordem do flush no Hibernate: `saveAndFlush`/`flush` ao trocar a principal).
-- ⬜ Docker Compose com PostgreSQL (e depois a API).
+- ✅ Docker Compose com PostgreSQL (e depois a API).
 - ⬜ GitHub Actions rodando `mvn verify`.
 - ✅ README: como rodar, decisões, estrutura do projeto.
   - Atualizar após a adoção do Flyway: revisar a descrição do perfil `dev`, removendo a referência a `ddl-auto: update` e documentando o uso das migrações e de `ddl-auto: validate` em todos os perfis.

@@ -160,7 +160,7 @@ As mensagens apresentadas são exemplos ilustrativos. O conteúdo retornado depe
 
 - Java 25 ou superior.
 - PostgreSQL.
-- Docker Desktop (necessário para executar os testes com Testcontainers).
+- Docker Desktop (necessário para executar a aplicação com Docker Compose e os testes de integração com Testcontainers).
 
 O Maven Wrapper já está incluído no projeto, não sendo necessário instalar o Maven separadamente.
 
@@ -179,6 +179,10 @@ DB_URL=jdbc:postgresql://localhost:5432/bellatrama
 DB_USERNAME=seu_usuario
 DB_PASSWORD=sua_senha
 SPRING_PROFILES_ACTIVE=dev
+
+POSTGRES_DB=bellatrama
+POSTGRES_USER=seu_usuario
+POSTGRES_PASSWORD=sua_senha
 ```
 **Variáveis de ambiente:**
 
@@ -188,6 +192,9 @@ SPRING_PROFILES_ACTIVE=dev
 | `DB_USERNAME` | Usuário do banco de dados |
 | `DB_PASSWORD` | Senha do banco de dados |
 | `SPRING_PROFILES_ACTIVE` | Perfil de execução (`dev` ou `prod`) |
+| `POSTGRES_DB` | Nome do banco criado pelo container PostgreSQL |
+| `POSTGRES_USER` | Usuário utilizado pelo PostgreSQL |
+| `POSTGRES_PASSWORD` | Senha utilizada pelo PostgreSQL |
 
 ### Perfis da aplicação
 
@@ -247,6 +254,68 @@ Execute a aplicação:
 ```bash
 ./mvnw spring-boot:run
 ```
+
+### Executando com Docker Compose
+
+O projeto também pode ser executado integralmente em contêineres Docker, incluindo a API Spring Boot e o banco de dados PostgreSQL.
+
+O ambiente utiliza Docker Compose para gerenciar os serviços, com persistência dos dados por meio de um volume nomeado.
+
+**Pré-requisitos**
+
+- Docker Desktop instalado e em execução.
+
+**Configuração**
+
+Na raiz do projeto, crie o arquivo `.env` a partir do modelo disponibilizado:
+
+Windows (PowerShell):
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Linux e macOS:
+
+```bash
+cp .env.example .env
+```
+
+Configure as credenciais do PostgreSQL no arquivo `.env`.
+
+**Executando os serviços**
+
+Na raiz do projeto, execute:
+
+```bash
+docker compose up --build
+```
+
+O Docker Compose construirá a imagem da API e iniciará os serviços PostgreSQL e API.
+
+A API ficará disponível em `http://localhost:8080`.
+
+O PostgreSQL ficará disponível na porta `5433` do host.
+
+A aplicação utiliza o perfil `prod` quando executada em contêineres. O Flyway é responsável por criar e versionar o esquema do banco de dados.
+
+**Encerrando os serviços**
+
+Para interromper e remover os contêineres e a rede, preservando os dados do banco:
+
+```bash
+docker compose down
+```
+
+Os dados permanecem armazenados no volume nomeado `postgres_data` e estarão disponíveis quando os serviços forem iniciados novamente.
+
+Para remover também o volume e os dados armazenados:
+
+```bash
+docker compose down -v
+```
+
+**Importante:** o comando `docker compose down -v` remove permanentemente os dados armazenados no volume do PostgreSQL.
 
 ## Testes
 
