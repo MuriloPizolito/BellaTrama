@@ -1,4 +1,19 @@
 services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:?POSTGRES_DB não foi definida no .env}
+      DB_USERNAME: ${POSTGRES_USER:?POSTGRES_USER não foi definida no .env}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD não foi definida no .env}
+    ports:
+      - "8080:8080"
+
   postgres:
     image: postgres:18
     environment:
