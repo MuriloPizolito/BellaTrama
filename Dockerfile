@@ -18,7 +18,7 @@ WORKDIR /app
 
 RUN useradd -m appuser
 
-COPY --from=build --chown=appuser:appuser /app/target/bellatrama-0.0.1-SNAPSHOT.jar app.jar
+COPY --from=build --chown=appuser:appuser /app/target/*.jar app.jar
 
 USER appuser
 
