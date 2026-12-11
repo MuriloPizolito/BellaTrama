@@ -55,7 +55,7 @@ Projeto de estudo (Java 25, Spring Boot 4) e de portfólio. As vendas acontecem 
 - > O esquema do banco de teste é gerado a partir das entidades (`create-drop`). Quando o Flyway for adotado, esses mesmos testes passam a validar o esquema real das migrações.
 - > Os testes de integração compartilham um único contêiner PostgreSQL por execução (`BaseRepositoryTest`).
 
-## Etapa 4 — Base de infraestrutura 🔄
+## Etapa 4 — Base de infraestrutura ✅
 
 - ✅ Perfis `dev` / `prod` e credenciais por variáveis de ambiente (nada de senha no repositório)
     - O perfil `dev` é utilizado por padrão. Em produção, é necessário definir explicitamente `SPRING_PROFILES_ACTIVE=prod`.
@@ -69,7 +69,7 @@ Projeto de estudo (Java 25, Spring Boot 4) e de portfólio. As vendas acontecem 
     - Migração V2 com o índice único parcial no PostgreSQL: *uma foto principal por produto*.
 - ✅ Índice único parcial no PostgreSQL: *uma foto principal por produto* (atenção à ordem do flush no Hibernate: `saveAndFlush`/`flush` ao trocar a principal).
 - ✅ Docker Compose com PostgreSQL (e depois a API).
-- ⬜ GitHub Actions rodando `mvn verify`.
+- ✅ GitHub Actions rodando `mvn verify` em push e pull requests para `master`, com proteção da branch exigindo CI aprovado.
 - ✅ README: como rodar, decisões, estrutura do projeto.
   - Atualizar após a adoção do Flyway: revisar a descrição do perfil `dev`, removendo a referência a `ddl-auto: update` e documentando o uso das migrações e de `ddl-auto: validate` em todos os perfis.
 
