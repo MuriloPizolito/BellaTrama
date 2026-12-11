@@ -17,7 +17,6 @@ class BellatramaApplicationTests {
 
     @Test
     void contextLoads() {
-        throw new RuntimeException("Falha proposital para testar o GitHub Actions");
     }
 
 }
