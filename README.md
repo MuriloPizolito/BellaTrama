@@ -1,5 +1,7 @@
 # BellaTrama
 
+[![CI](https://github.com/MuriloPizolito/BellaTrama/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/MuriloPizolito/BellaTrama/actions/workflows/ci.yml)
+
 **API REST para gerenciamento de catálogo de bolsas artesanais.**
 
 O BellaTrama é um projeto pessoal desenvolvido com Java e Spring Boot, com o objetivo de construir uma API REST para gerenciar o catálogo de bolsas de crochê artesanal de um pequeno negócio familiar.
