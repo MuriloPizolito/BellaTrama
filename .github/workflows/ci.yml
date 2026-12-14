@@ -29,3 +29,6 @@ jobs:
 
       - name: Run Maven verify
         run: ./mvnw verify
+
+      - name: Build Docker image
+        run: docker build -t bellatrama-api:ci .
