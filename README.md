@@ -13,7 +13,7 @@ O projeto está em desenvolvimento e também tem como objetivo aprofundar conhec
 ## Tecnologias utilizadas
 
 - **Java 25**
-- **Spring Boot 4.1.1**
+- **Spring Boot 4.2.0**
 - **Spring Web** — desenvolvimento de APIs REST.
 - **Spring Data JPA** — persistência e acesso aos dados.
 - **Hibernate** — implementação ORM.
