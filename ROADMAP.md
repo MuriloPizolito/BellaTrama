@@ -187,8 +187,8 @@ A autenticação das rotas administrativas será implementada na Etapa 6.
 - ⬜ Configurar `healthcheck` da API no Docker Compose.
 - ⬜ Configurar rotina de backup do banco de dados.
 - ⬜ Testar a restauração de um backup.
-- ⬜ Publicação da API e do frontend.
-- ⬜ Configurar `server.forward-headers-strategy` para o `Location` sair com o domínio público atrás de proxy reverso.
+- ⬜ Publicação da API e do frontend
+- ⬜ Configurar `server.forward-headers-strategy` para que o cabeçalho `Location` utilize o domínio público quando a aplicação estiver atrás de um proxy reverso. No Spring Boot 4.2, escolher explicitamente entre `Forwarded` e `X-Forwarded-*` (padrão do Boot). Testar o `Location` com um proxy reverso real antes do deploy.
 
 ## Etapa 11 — Pedidos 💤 (só se a operação precisar)
 
@@ -235,6 +235,7 @@ Entra depois do deploy, quando houver necessidade real. Pelo escopo atual (venda
 | Location no 201 | Montado a partir da requisição atual (URL absoluta) |
 | Rotas públicas e administrativas | Prefixo `/admin` para operações administrativas; rotas públicas permitem consultar apenas produtos ativos |
 | Acesso administrativo | Operações administrativas exigirão autenticação, implementada na Etapa 6 |
+| Política de upgrades | Realizar upgrades somente após CI verde e teste manual do contêiner. |
 
 ## O que testes com mock não provam
 
